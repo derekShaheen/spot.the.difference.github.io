@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spot the Difference</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --panel: #171b2e;
+      --panel-2: #1e2440;
+      --text: #edf1ff;
+      --muted: #aab5df;
+      --accent: #7aa2ff;
+      --good: #5dd39e;
+      --bad: #ff7a90;
+      --warn: #ffca6b;
+      --border: #2a3155;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: radial-gradient(circle at top, #1a2040 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app {
+      width: min(1200px, calc(100vw - 24px));
+      margin: 20px auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    .header,
+    .panel,
+    .footer {
+      background: rgba(23, 27, 46, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+    }
+
+    .header {
+      padding: 18px 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .header p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 12px;
+    }
+
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+    }
+
+    .controls h2,
+    .boards h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .controls p,
+    .boards p,
+    .footer p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: white;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    button.secondary {
+      background: #2f3a67;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: translateY(0);
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .info-row {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .info-row strong {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+
+    .message {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #11172d;
+      border: 1px solid var(--border);
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      color: var(--text);
+    }
+
+    .message.good {
+      border-color: rgba(93, 211, 158, 0.45);
+      color: var(--good);
+    }
+
+    .message.bad {
+      border-color: rgba(255, 122, 144, 0.45);
+      color: var(--bad);
+    }
+
+    .boards {
+      display: grid;
+      gap: 14px;
+    }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .canvas-card {
+      background: #11172d;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .canvas-card h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    canvas {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: block;
+      background: #0a0e1b;
+      border-radius: 12px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: crosshair;
+      border: 1px solid #252d52;
+    }
+
+    .footer {
+      padding: 14px 16px;
+    }
+
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .legend div {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+
+      .canvas-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="header">
+      <h1>Spot the Difference</h1>
+      <p>
+        Two images look almost the same, but one contains a small altered region. Click the area that looks different on either image. Each correct find makes the challenge more detailed and more subtle.
+      </p>
+    </section>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-label">Level</div>
+        <div class="stat-value" id="levelStat">1</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Guesses</div>
+        <div class="stat-value" id="guessesStat">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Correct</div>
+        <div class="stat-value" id="correctStat">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Accuracy</div>
+        <div class="stat-value" id="accuracyStat">0%</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Best Streak</div>
+        <div class="stat-value" id="streakStat">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Resolution</div>
+        <div class="stat-value" id="resolutionStat">8×8</div>
+      </div>
+    </section>
+
+    <section class="main">
+      <aside class="panel controls">
+        <div>
+          <h2>Game Controls</h2>
+          <p>Click the region that differs. You can click on either image.</p>
+        </div>
+
+        <div class="buttons">
+          <button id="regenerateBtn">Regenerate Round</button>
+          <button id="resetBtn" class="secondary">Reset Game</button>
+          <button id="hintBtn" class="secondary">Reveal Hint</button>
+        </div>
+
+        <div class="message" id="messageBox">Find the altered region to begin.</div>
+
+        <div class="info-grid">
+          <div class="info-row">
+            <strong>Difficulty</strong>
+            <span id="difficultyText">Large changed area, strong contrast shift</span>
+          </div>
+          <div class="info-row">
+            <strong>Difference Area</strong>
+            <span id="regionText">Calculating...</span>
+          </div>
+          </div>
+      </aside>
+
+      <section class="panel boards">
+        <div>
+          <h2>Spot the Difference</h2>
+          <p>One image contains a small changed area. Click the changed zone on either image.</p>
+        </div>
+
+        <div class="canvas-grid">
+          <div class="canvas-card">
+            <h3>Image A</h3>
+            <canvas id="leftCanvas" width="512" height="512"></canvas>
+          </div>
+          <div class="canvas-card">
+            <h3>Image B</h3>
+            <canvas id="rightCanvas" width="512" height="512"></canvas>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="footer">
+      <p>
+        Progression increases image detail and reduces the size and intensity of the altered region.
+        Accuracy, streak, and total guesses are tracked across rounds.
+      </p>
+      <div class="legend">
+        <div>Start easy with simple low-detail images.</div>
+        <div>Each success advances the level and increases detail.</div>
+        <div>Hints outline the true region for the current round.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DISPLAY_SIZE = 512;
+
+    const state = {
+      level: 1,
+      guesses: 0,
+      correct: 0,
+      streak: 0,
+      bestStreak: 0,
+      resolution: 8,
+      leftImage: [],
+      rightImage: [],
+      differenceRegion: null,
+      hintVisible: false,
+      hintUsedThisRound: false,
+      roundSolved: false
+    };
+
+    const leftCanvas = document.getElementById('leftCanvas');
+    const rightCanvas = document.getElementById('rightCanvas');
+    const leftCtx = leftCanvas.getContext('2d');
+    const rightCtx = rightCanvas.getContext('2d');
+
+    const el = {
+      levelStat: document.getElementById('levelStat'),
+      guessesStat: document.getElementById('guessesStat'),
+      correctStat: document.getElementById('correctStat'),
+      accuracyStat: document.getElementById('accuracyStat'),
+      streakStat: document.getElementById('streakStat'),
+      resolutionStat: document.getElementById('resolutionStat'),
+      difficultyText: document.getElementById('difficultyText'),
+      regionText: document.getElementById('regionText'),
+      messageBox: document.getElementById('messageBox')
+    };
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function createEmptyBitmap(size) {
+      return Array.from({ length: size }, () => Array(size).fill(null));
+    }
+
+    function randomColor() {
+      return {
+        r: randInt(20, 235),
+        g: randInt(20, 235),
+        b: randInt(20, 235)
+      };
+    }
+
+    function shiftColor(color, amount) {
+      const sign = Math.random() < 0.5 ? -1 : 1;
+      return {
+        r: clamp(color.r + sign * randInt(Math.floor(amount * 0.6), amount), 0, 255),
+        g: clamp(color.g + sign * randInt(Math.floor(amount * 0.6), amount), 0, 255),
+        b: clamp(color.b + sign * randInt(Math.floor(amount * 0.6), amount), 0, 255)
+      };
+    }
+
+    function blend(colorA, colorB, t) {
+      return {
+        r: Math.round(colorA.r + (colorB.r - colorA.r) * t),
+        g: Math.round(colorA.g + (colorB.g - colorA.g) * t),
+        b: Math.round(colorA.b + (colorB.b - colorA.b) * t)
+      };
+    }
+
+    function generateBitmap(size) {
+      const bitmap = createEmptyBitmap(size);
+      const corners = [randomColor(), randomColor(), randomColor(), randomColor()];
+      const stripeColor = randomColor();
+      const accentColor = randomColor();
+      const mode = randInt(0, 3);
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const tx = size === 1 ? 0 : x / (size - 1);
+          const ty = size === 1 ? 0 : y / (size - 1);
+          const top = blend(corners[0], corners[1], tx);
+          const bottom = blend(corners[2], corners[3], tx);
+          let color = blend(top, bottom, ty);
+
+          if (mode === 0) {
+            if ((x + y) % randInt(3, 6) === 0) color = blend(color, accentColor, 0.35);
+          } else if (mode === 1) {
+            if (x % randInt(2, 5) === 0) color = blend(color, stripeColor, 0.45);
+          } else if (mode === 2) {
+            const cx = size / 2;
+            const cy = size / 2;
+            const dist = Math.hypot(x - cx, y - cy) / Math.max(1, size * 0.75);
+            color = blend(color, accentColor, clamp(1 - dist, 0, 1) * 0.4);
+          } else {
+            if ((x ^ y) % randInt(3, 7) < 2) color = blend(color, stripeColor, 0.3);
+          }
+
+          bitmap[y][x] = color;
+        }
+      }
+
+      return bitmap;
+    }
+
+    function copyBitmap(bitmap) {
+      return bitmap.map(row => row.map(pixel => ({ ...pixel })));
+    }
+
+    function getResolutionForLevel(level) {
+      return Math.min(48, 8 + (level - 1) * 2);
+    }
+
+    function getDifficultyProfile(level, size) {
+      const maxRegion = Math.max(2, Math.floor(size * 0.34 - level * 0.35));
+      const minRegion = Math.max(1, Math.floor(size * 0.16 - level * 0.18));
+      const regionW = randInt(Math.min(minRegion, maxRegion), maxRegion);
+      const regionH = randInt(Math.min(minRegion, maxRegion), maxRegion);
+      const contrast = Math.max(4, 28 - level);
+
+      return {
+        regionW,
+        regionH,
+        contrast
+      };
+    }
+
+    function applyDifference(bitmap, level) {
+      const size = bitmap.length;
+      const altered = copyBitmap(bitmap);
+      const profile = getDifficultyProfile(level, size);
+      const x = randInt(0, size - profile.regionW);
+      const y = randInt(0, size - profile.regionH);
+
+      const styleRoll = Math.random();
+
+      for (let py = y; py < y + profile.regionH; py++) {
+        for (let px = x; px < x + profile.regionW; px++) {
+          const original = altered[py][px];
+          const nx = clamp(px + randInt(-1, 1), x, x + profile.regionW - 1);
+          const ny = clamp(py + randInt(-1, 1), y, y + profile.regionH - 1);
+          const neighbor = bitmap[ny][nx];
+
+          if (styleRoll < 0.7) {
+            const mixAmount = 0.12 + Math.random() * 0.1;
+            const shiftedNeighbor = shiftColor(neighbor, profile.contrast);
+            altered[py][px] = blend(original, shiftedNeighbor, mixAmount);
+          } else {
+            const slightShift = shiftColor(original, Math.max(3, Math.floor(profile.contrast * 0.65)));
+            altered[py][px] = blend(original, slightShift, 0.22 + Math.random() * 0.08);
+          }
+        }
+      }
+
+      return {
+        altered,
+        region: {
+          x,
+          y,
+          width: profile.regionW,
+          height: profile.regionH,
+          contrast: profile.contrast,
+          style: styleRoll < 0.7 ? 0 : 1
+        }
+      };
+    }
+
+    function drawBitmap(ctx, bitmap, region = null, showHint = false) {
+      const size = bitmap.length;
+      const cell = DISPLAY_SIZE / size;
+      ctx.clearRect(0, 0, DISPLAY_SIZE, DISPLAY_SIZE);
+
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          const pixel = bitmap[y][x];
+          ctx.fillStyle = `rgb(${pixel.r}, ${pixel.g}, ${pixel.b})`;
+          ctx.fillRect(x * cell, y * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+
+      const centerX = DISPLAY_SIZE / 2;
+      const centerY = DISPLAY_SIZE / 2;
+      const armLength = Math.max(3, cell * 0.22);
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.6)';
+      ctx.lineWidth = Math.max(1, cell * 0.1);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(centerX - armLength, centerY - armLength);
+      ctx.lineTo(centerX + armLength, centerY + armLength);
+      ctx.moveTo(centerX + armLength, centerY - armLength);
+      ctx.lineTo(centerX - armLength, centerY + armLength);
+      ctx.stroke();
+      ctx.restore();
+
+      if (showHint && region) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+        ctx.lineWidth = Math.max(2, DISPLAY_SIZE / 128);
+        ctx.setLineDash([8, 6]);
+        ctx.strokeRect(region.x * cell, region.y * cell, region.width * cell, region.height * cell);
+        ctx.restore();
+      }
+    }
+
+    function updateStats() {
+      const accuracy = state.guesses === 0 ? 0 : Math.round((state.correct / state.guesses) * 100);
+      el.levelStat.textContent = state.level;
+      el.guessesStat.textContent = state.guesses;
+      el.correctStat.textContent = state.correct;
+      el.accuracyStat.textContent = `${accuracy}%`;
+      el.streakStat.textContent = state.bestStreak;
+      el.resolutionStat.textContent = `${state.resolution}×${state.resolution}`;
+
+      const area = state.differenceRegion.width * state.differenceRegion.height;
+      const total = state.resolution * state.resolution;
+      const areaPct = ((area / total) * 100).toFixed(1);
+      el.regionText.textContent = `${state.differenceRegion.width}×${state.differenceRegion.height} cells (${areaPct}% of image)`;
+
+      const contrast = state.differenceRegion.contrast;
+      let descriptor = 'Large changed area, subtle local variation';
+      if (state.level >= 6) descriptor = 'Moderate changed area, low contrast variation';
+      if (state.level >= 12) descriptor = 'Smaller changed area, very subtle differences';
+      if (state.level >= 18) descriptor = 'Tiny changed area, near-blended variation';
+      el.difficultyText.textContent = `${descriptor} • contrast ${contrast}`;
+    }
+
+    function setMessage(text, tone = 'neutral') {
+      el.messageBox.textContent = text;
+      el.messageBox.className = `message${tone === 'neutral' ? '' : ' ' + tone}`;
+    }
+
+    function render() {
+      drawBitmap(leftCtx, state.leftImage, state.differenceRegion, state.hintVisible);
+      drawBitmap(rightCtx, state.rightImage, state.differenceRegion, state.hintVisible);
+      updateStats();
+    }
+
+    function startRound() {
+      state.resolution = getResolutionForLevel(state.level);
+      state.leftImage = generateBitmap(state.resolution);
+      const result = applyDifference(state.leftImage, state.level);
+      state.rightImage = result.altered;
+      state.differenceRegion = result.region;
+      state.hintVisible = false;
+      state.hintUsedThisRound = false;
+      state.roundSolved = false;
+      render();
+      setMessage(`Level ${state.level}: find the altered region.`, 'neutral');
+    }
+
+    function resetGame() {
+      state.level = 1;
+      state.guesses = 0;
+      state.correct = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      startRound();
+    }
+
+    function getGridCoords(canvas, event) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = DISPLAY_SIZE / rect.width;
+      const scaleY = DISPLAY_SIZE / rect.height;
+      const canvasX = (event.clientX - rect.left) * scaleX;
+      const canvasY = (event.clientY - rect.top) * scaleY;
+      const cell = DISPLAY_SIZE / state.resolution;
+      const x = clamp(Math.floor(canvasX / cell), 0, state.resolution - 1);
+      const y = clamp(Math.floor(canvasY / cell), 0, state.resolution - 1);
+      return { x, y };
+    }
+
+    function isHit(x, y, region) {
+      return x >= region.x && x < region.x + region.width && y >= region.y && y < region.y + region.height;
+    }
+
+    function handleGuess(event, canvasName) {
+      if (state.roundSolved) return;
+
+      const coords = getGridCoords(event.currentTarget, event);
+      const hit = isHit(coords.x, coords.y, state.differenceRegion);
+
+      if (state.hintUsedThisRound) {
+        state.streak = 0;
+        render();
+
+        if (hit) {
+          setMessage(`You used the hint, so this round will regenerate instead of advancing.`, 'neutral');
+        } else {
+          setMessage(`Hint was revealed, so guesses now regenerate this level instead of advancing.`, 'neutral');
+        }
+
+        window.setTimeout(() => {
+          startRound();
+          setMessage(`Level ${state.level} regenerated after using the hint.`, 'neutral');
+        }, 350);
+        return;
+      }
+
+      state.guesses += 1;
+
+      if (hit) {
+        state.correct += 1;
+        state.streak += 1;
+        state.bestStreak = Math.max(state.bestStreak, state.streak);
+        state.roundSolved = true;
+        state.hintVisible = true;
+        render();
+        setMessage(`Correct. You found it in the ${canvasName} image. Advancing to level ${state.level + 1}.`, 'good');
+        window.setTimeout(() => {
+          state.level += 1;
+          startRound();
+        }, 900);
+      } else {
+        state.streak = 0;
+        render();
+        setMessage(`Miss on the ${canvasName} image. Try again.`, 'bad');
+      }
+    }
+
+    leftCanvas.addEventListener('click', (event) => handleGuess(event, 'left'));
+    rightCanvas.addEventListener('click', (event) => handleGuess(event, 'right'));
+
+    document.getElementById('regenerateBtn').addEventListener('click', () => {
+      state.streak = 0;
+      startRound();
+      setMessage(`Level ${state.level} regenerated with a fresh bitmap pair.`, 'neutral');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      resetGame();
+      setMessage('Game reset. Start again at level 1.', 'neutral');
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      state.hintVisible = !state.hintVisible;
+      if (state.hintVisible) {
+        state.hintUsedThisRound = true;
+      }
+      render();
+      setMessage(
+        state.hintVisible
+          ? 'Hint enabled for this round. This round can no longer advance a level.'
+          : 'Hint hidden. This round still cannot advance because the hint was used.',
+        'neutral'
+      );
+    });
+
+    resetGame();
+  </script>
+</body>
+</html>
