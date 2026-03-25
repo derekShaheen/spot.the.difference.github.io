@@ -468,7 +468,17 @@
       const minRegion = Math.max(1, Math.floor(size * 0.16 - level * 0.18));
       const regionW = randInt(Math.min(minRegion, maxRegion), maxRegion);
       const regionH = randInt(Math.min(minRegion, maxRegion), maxRegion);
-      const contrast = Math.max(4, 28 - level);
+
+      let contrast;
+      if (level <= 3) {
+        contrast = 58 - level * 4;
+      } else if (level <= 8) {
+        contrast = 46 - (level - 3) * 3;
+      } else {
+        contrast = 31 - Math.floor((level - 8) * 0.9);
+      }
+
+      contrast = Math.max(4, contrast);
 
       return {
         regionW,
@@ -571,9 +581,10 @@
       el.regionText.textContent = `${state.differenceRegion.width}×${state.differenceRegion.height} cells (${areaPct}% of image)`;
 
       const contrast = state.differenceRegion.contrast;
-      let descriptor = 'Large changed area, subtle local variation';
-      if (state.level >= 6) descriptor = 'Moderate changed area, low contrast variation';
-      if (state.level >= 12) descriptor = 'Smaller changed area, very subtle differences';
+      let descriptor = 'Large changed area, high contrast variation';
+      if (state.level >= 4) descriptor = 'Large changed area, moderate contrast variation';
+      if (state.level >= 9) descriptor = 'Moderate changed area, low contrast variation';
+      if (state.level >= 14) descriptor = 'Smaller changed area, very subtle differences';
       if (state.level >= 18) descriptor = 'Tiny changed area, near-blended variation';
       el.difficultyText.textContent = `${descriptor} • contrast ${contrast}`;
     }
