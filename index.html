@@ -68,10 +68,11 @@
     }
 
     .stat {
-      background: var(--panel-2);
+      background: rgba(23, 27, 46, 0.92);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px 14px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.18);
     }
 
     .stat-label {
@@ -100,6 +101,7 @@
     .controls {
       display: grid;
       gap: 12px;
+      align-content: start;
     }
 
     .controls h2,
@@ -242,12 +244,140 @@
       color: var(--muted);
     }
 
+    .breakdown-panel {
+      margin-top: 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    .breakdown-toggle {
+      width: 100%;
+      background: transparent;
+      color: var(--text);
+      border: 0;
+      border-radius: 0;
+      text-align: left;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .breakdown-toggle:hover {
+      transform: none;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .breakdown-content {
+      padding: 0 14px 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .breakdown-content.hidden {
+      display: none;
+    }
+
+    .breakdown-row {
+      display: grid;
+      grid-template-columns: 90px 1fr auto auto;
+      gap: 10px;
+      align-items: center;
+      background: rgba(17, 23, 45, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .breakdown-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .breakdown-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+      width: 0%;
+    }
+
+    .clean-toggle-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+
+    body.clean-ui {
+      background: var(--bg);
+    }
+
+    body.clean-ui .header,
+    body.clean-ui .stats,
+    body.clean-ui .controls,
+    body.clean-ui .footer,
+    body.clean-ui .boards > div:nth-child(2),
+    body.clean-ui .canvas-card h3 {
+      display: none;
+    }
+
+    body.clean-ui .app {
+      width: min(1120px, calc(100vw - 24px));
+      margin: 20px auto;
+      min-height: calc(100vh - 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    body.clean-ui .main {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    body.clean-ui .boards {
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+      width: 100%;
+      max-width: 980px;
+    }
+
+    body.clean-ui .canvas-grid {
+      grid-template-columns: repeat(2, minmax(320px, 460px));
+      justify-content: center;
+      align-items: center;
+    }
+
+    body.clean-ui .canvas-card {
+      padding: 0;
+      background: transparent;
+      border: 0;
+    }
+
+    body.clean-ui canvas {
+      border-radius: 16px;
+    }
+
     @media (max-width: 900px) {
       .main {
         grid-template-columns: 1fr;
       }
 
-      .canvas-grid {
+      .canvas-grid,
+      body.clean-ui .canvas-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .breakdown-row {
         grid-template-columns: 1fr;
       }
     }
@@ -287,6 +417,14 @@
         <div class="stat-label">Resolution</div>
         <div class="stat-value" id="resolutionStat">8×8</div>
       </div>
+      <div class="stat">
+        <div class="stat-label">Strongest</div>
+        <div class="stat-value" id="strongColorStat" style="font-size: 18px;">None</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Weakest</div>
+        <div class="stat-value" id="weakColorStat" style="font-size: 18px;">None</div>
+      </div>
     </section>
 
     <section class="main">
@@ -298,11 +436,24 @@
 
         <div class="buttons">
           <button id="regenerateBtn">Regenerate Round</button>
-          <button id="resetBtn" class="secondary">Reset Game</button>
           <button id="hintBtn" class="secondary">Reveal Hint</button>
         </div>
 
+        <div class="breakdown-panel">
+          <button id="breakdownToggleBtn" class="breakdown-toggle" type="button">
+            <span>Color Breakdown</span>
+            <span id="breakdownToggleText">Show</span>
+          </button>
+          <div id="breakdownContent" class="breakdown-content hidden"></div>
+        </div>
+
         <div class="message" id="messageBox">Find the altered region to begin.</div>
+
+        <div class="info-row" style="margin-top: 6px;">
+          <strong>Reset Progress</strong>
+          <p style="margin: 0 0 10px;">This clears the current run and color tracking.</p>
+          <button id="resetBtn" class="secondary" type="button">Reset Game</button>
+        </div>
 
         <div class="info-grid">
           <div class="info-row">
@@ -317,6 +468,9 @@
       </aside>
 
       <section class="panel boards">
+        <div class="clean-toggle-wrap">
+          <button id="cleanUiBtn" class="secondary" type="button">Clean View</button>
+        </div>
         <div>
           <h2>Spot the Difference</h2>
           <p>One image contains a small changed area. Click the changed zone on either image.</p>
@@ -341,8 +495,8 @@
         Accuracy, streak, and total guesses are tracked across rounds.
       </p>
       <div class="legend">
-        <div>Start easy with simple low-detail images.</div>
-        <div>Each success advances the level and increases detail.</div>
+        <div>Start easy with simple low-detail images and clearer built-in shapes.</div>
+        <div>Each success advances the level while the visual structure gets denser and subtler.</div>
         <div>Hints outline the true region for the current round.</div>
       </div>
     </section>
@@ -363,7 +517,22 @@
       differenceRegion: null,
       hintVisible: false,
       hintUsedThisRound: false,
-      roundSolved: false
+      roundSolved: false,
+      cleanUi: false,
+      breakdownOpen: false,
+      currentDifferenceProfile: null,
+      roundStartTime: 0,
+      alteredSide: 'right',
+      colorPerformance: {
+        red: { attempts: 0, hits: 0, totalMs: 0 },
+        green: { attempts: 0, hits: 0, totalMs: 0 },
+        blue: { attempts: 0, hits: 0, totalMs: 0 },
+        yellow: { attempts: 0, hits: 0, totalMs: 0 },
+        magenta: { attempts: 0, hits: 0, totalMs: 0 },
+        cyan: { attempts: 0, hits: 0, totalMs: 0 },
+        light: { attempts: 0, hits: 0, totalMs: 0 },
+        dark: { attempts: 0, hits: 0, totalMs: 0 }
+      }
     };
 
     const leftCanvas = document.getElementById('leftCanvas');
@@ -378,9 +547,14 @@
       accuracyStat: document.getElementById('accuracyStat'),
       streakStat: document.getElementById('streakStat'),
       resolutionStat: document.getElementById('resolutionStat'),
+      strongColorStat: document.getElementById('strongColorStat'),
+      weakColorStat: document.getElementById('weakColorStat'),
       difficultyText: document.getElementById('difficultyText'),
       regionText: document.getElementById('regionText'),
-      messageBox: document.getElementById('messageBox')
+      messageBox: document.getElementById('messageBox'),
+      breakdownContent: document.getElementById('breakdownContent'),
+      breakdownToggleText: document.getElementById('breakdownToggleText'),
+      cleanUiBtn: document.getElementById('cleanUiBtn')
     };
 
     function randInt(min, max) {
@@ -420,6 +594,151 @@
       };
     }
 
+    function getLuma(color) {
+      return color.r * 0.299 + color.g * 0.587 + color.b * 0.114;
+    }
+
+    function getDominantColorFamilies(color) {
+      const tags = [];
+      const channels = [
+        { key: 'red', value: color.r },
+        { key: 'green', value: color.g },
+        { key: 'blue', value: color.b }
+      ].sort((a, b) => b.value - a.value);
+
+      tags.push(channels[0].key);
+
+      if (channels[0].value > 150 && channels[1].value > 150) {
+        const pair = [channels[0].key, channels[1].key].sort().join('-');
+        if (pair === 'green-red') tags.push('yellow');
+        if (pair === 'blue-red') tags.push('magenta');
+        if (pair === 'blue-green') tags.push('cyan');
+      }
+
+      const luma = getLuma(color);
+      if (luma >= 170) tags.push('light');
+      if (luma <= 85) tags.push('dark');
+
+      return [...new Set(tags)];
+    }
+
+    function getColorPerformanceRate(key) {
+      const bucket = state.colorPerformance[key];
+      if (!bucket || bucket.attempts === 0) return null;
+      return bucket.hits / bucket.attempts;
+    }
+
+    function getColorAverageTimeMs(key) {
+      const bucket = state.colorPerformance[key];
+      if (!bucket || bucket.attempts === 0) return null;
+      return bucket.totalMs / bucket.attempts;
+    }
+
+    function getColorScore(key) {
+      const rate = getColorPerformanceRate(key);
+      const avgMs = getColorAverageTimeMs(key);
+      if (rate === null || avgMs === null) return null;
+      const normalizedTime = clamp(avgMs / 6000, 0, 1.5);
+      return rate - normalizedTime * 0.25;
+    }
+
+    function getAdaptiveBias() {
+      const keys = Object.keys(state.colorPerformance);
+      let weakestKey = null;
+      let strongestKey = null;
+      let weakestScore = Infinity;
+      let strongestScore = -Infinity;
+
+      for (const key of keys) {
+        const score = getColorScore(key);
+        const attempts = state.colorPerformance[key].attempts;
+        if (score === null || attempts < 3) continue;
+        if (score < weakestScore) {
+          weakestScore = score;
+          weakestKey = key;
+        }
+        if (score > strongestScore) {
+          strongestScore = score;
+          strongestKey = key;
+        }
+      }
+
+      return {
+        weakestKey,
+        strongestKey,
+        weakestScore,
+        strongestScore
+      };
+    }
+
+    function updateColorPerformanceFromRound(hit, elapsedMs) {
+      if (!state.currentDifferenceProfile || state.hintUsedThisRound) return;
+      const tags = state.currentDifferenceProfile.tags || [];
+      for (const tag of tags) {
+        if (!state.colorPerformance[tag]) continue;
+        state.colorPerformance[tag].attempts += 1;
+        state.colorPerformance[tag].totalMs += elapsedMs;
+        if (hit) {
+          state.colorPerformance[tag].hits += 1;
+        }
+      }
+    }
+
+    function getAllColorBreakdownRows() {
+      return Object.entries(state.colorPerformance).map(([key, bucket]) => {
+        const accuracy = bucket.attempts ? bucket.hits / bucket.attempts : null;
+        const avgMs = bucket.attempts ? bucket.totalMs / bucket.attempts : null;
+        const score = getColorScore(key);
+        return {
+          key,
+          attempts: bucket.attempts,
+          accuracy,
+          avgMs,
+          score
+        };
+      });
+    }
+
+    function renderBreakdownPanel() {
+      el.breakdownToggleText.textContent = state.breakdownOpen ? 'Hide' : 'Show';
+      el.breakdownContent.classList.toggle('hidden', !state.breakdownOpen);
+      if (!state.breakdownOpen) {
+        el.breakdownContent.innerHTML = '';
+        return;
+      }
+
+      const rows = getAllColorBreakdownRows();
+      const visibleRows = rows.filter(row => row.attempts > 0).sort((a, b) => {
+        const aScore = a.score === null ? -Infinity : a.score;
+        const bScore = b.score === null ? -Infinity : b.score;
+        return bScore - aScore;
+      });
+
+      if (visibleRows.length === 0) {
+        el.breakdownContent.innerHTML = '<div class="info-row">Play a few rounds to build color stats.</div>';
+        return;
+      }
+
+      el.breakdownContent.innerHTML = visibleRows.map(row => {
+        const accuracyPct = row.accuracy === null ? '—' : `${Math.round(row.accuracy * 100)}%`;
+        const avgSecs = row.avgMs === null ? '—' : `${(row.avgMs / 1000).toFixed(1)}s`;
+        const barWidth = row.accuracy === null ? 0 : Math.max(6, Math.round(row.accuracy * 100));
+        return `
+          <div class="breakdown-row">
+            <strong>${formatColorFamilyLabel(row.key)}</strong>
+            <div class="breakdown-bar"><div class="breakdown-bar-fill" style="width:${barWidth}%"></div></div>
+            <span>${accuracyPct}</span>
+            <span>${avgSecs}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatColorFamilyLabel(key) {
+      if (!key) return 'None';
+      return key.charAt(0).toUpperCase() + key.slice(1);
+    }
+
     function generateBitmap(size) {
       const bitmap = createEmptyBitmap(size);
       const corners = [randomColor(), randomColor(), randomColor(), randomColor()];
@@ -452,6 +771,72 @@
         }
       }
 
+      const featureCount = randInt(4, 9);
+      for (let i = 0; i < featureCount; i++) {
+        const featureType = randInt(0, 4);
+        const featureColor = blend(randomColor(), bitmap[randInt(0, size - 1)][randInt(0, size - 1)], 0.45);
+        const fx = randInt(0, size - 1);
+        const fy = randInt(0, size - 1);
+        const fw = randInt(Math.max(1, Math.floor(size * 0.08)), Math.max(2, Math.floor(size * 0.24)));
+        const fh = randInt(Math.max(1, Math.floor(size * 0.08)), Math.max(2, Math.floor(size * 0.24)));
+
+        if (featureType === 0) {
+          for (let y = fy; y < Math.min(size, fy + fh); y++) {
+            for (let x = fx; x < Math.min(size, fx + fw); x++) {
+              bitmap[y][x] = blend(bitmap[y][x], featureColor, 0.78);
+            }
+          }
+        } else if (featureType === 1) {
+          for (let y = fy; y < Math.min(size, fy + fh); y++) {
+            for (let x = fx; x < Math.min(size, fx + fw); x++) {
+              if ((x + y) % 2 === 0) {
+                bitmap[y][x] = blend(bitmap[y][x], featureColor, 0.72);
+              }
+            }
+          }
+        } else if (featureType === 2) {
+          const radius = Math.max(1, Math.floor(Math.min(fw, fh) / 2));
+          for (let y = Math.max(0, fy - radius); y < Math.min(size, fy + radius + 1); y++) {
+            for (let x = Math.max(0, fx - radius); x < Math.min(size, fx + radius + 1); x++) {
+              const dist = Math.hypot(x - fx, y - fy);
+              if (dist <= radius) {
+                bitmap[y][x] = blend(bitmap[y][x], featureColor, 0.8 - (dist / Math.max(1, radius)) * 0.25);
+              }
+            }
+          }
+        } else if (featureType === 3) {
+          const horizontal = Math.random() < 0.5;
+          if (horizontal) {
+            const bandY = randInt(0, Math.max(0, size - fh));
+            for (let y = bandY; y < Math.min(size, bandY + Math.max(1, Math.floor(fh * 0.5))); y++) {
+              for (let x = 0; x < size; x++) {
+                bitmap[y][x] = blend(bitmap[y][x], featureColor, 0.45);
+              }
+            }
+          } else {
+            const bandX = randInt(0, Math.max(0, size - fw));
+            for (let y = 0; y < size; y++) {
+              for (let x = bandX; x < Math.min(size, bandX + Math.max(1, Math.floor(fw * 0.5))); x++) {
+                bitmap[y][x] = blend(bitmap[y][x], featureColor, 0.45);
+              }
+            }
+          }
+        } else {
+          const clusterCount = randInt(6, 14);
+          for (let c = 0; c < clusterCount; c++) {
+            const px = clamp(fx + randInt(-fw, fw), 0, size - 1);
+            const py = clamp(fy + randInt(-fh, fh), 0, size - 1);
+            bitmap[py][px] = blend(bitmap[py][px], featureColor, 0.82);
+            if (Math.random() < 0.45 && px + 1 < size) {
+              bitmap[py][px + 1] = blend(bitmap[py][px + 1], featureColor, 0.62);
+            }
+            if (Math.random() < 0.45 && py + 1 < size) {
+              bitmap[py + 1][px] = blend(bitmap[py + 1][px], featureColor, 0.62);
+            }
+          }
+        }
+      }
+
       return bitmap;
     }
 
@@ -478,6 +863,14 @@
         contrast = 31 - Math.floor((level - 8) * 0.9);
       }
 
+      const bias = getAdaptiveBias();
+      if (bias.weakestKey) {
+        contrast += 4;
+      }
+      if (bias.strongestKey) {
+        contrast -= 2;
+      }
+
       contrast = Math.max(4, contrast);
 
       return {
@@ -493,8 +886,8 @@
       const profile = getDifficultyProfile(level, size);
       const x = randInt(0, size - profile.regionW);
       const y = randInt(0, size - profile.regionH);
-
       const styleRoll = Math.random();
+      let profileTags = [];
 
       for (let py = y; py < y + profile.regionH; py++) {
         for (let px = x; px < x + profile.regionW; px++) {
@@ -502,16 +895,34 @@
           const nx = clamp(px + randInt(-1, 1), x, x + profile.regionW - 1);
           const ny = clamp(py + randInt(-1, 1), y, y + profile.regionH - 1);
           const neighbor = bitmap[ny][nx];
+          const sourceTags = getDominantColorFamilies(original);
+          for (const tag of sourceTags) {
+            if (!profileTags.includes(tag)) {
+              profileTags.push(tag);
+            }
+          }
 
-          if (styleRoll < 0.7) {
-            const mixAmount = 0.12 + Math.random() * 0.1;
-            const shiftedNeighbor = shiftColor(neighbor, profile.contrast);
+          if (styleRoll < 0.45) {
+            const slightShift = shiftColor(original, Math.max(3, Math.floor(profile.contrast * 0.6)));
+            altered[py][px] = blend(original, slightShift, 0.18 + Math.random() * 0.08);
+          } else if (styleRoll < 0.8) {
+            const mixAmount = 0.08 + Math.random() * 0.08;
+            const shiftedNeighbor = shiftColor(neighbor, Math.max(3, Math.floor(profile.contrast * 0.75)));
             altered[py][px] = blend(original, shiftedNeighbor, mixAmount);
           } else {
-            const slightShift = shiftColor(original, Math.max(3, Math.floor(profile.contrast * 0.65)));
-            altered[py][px] = blend(original, slightShift, 0.22 + Math.random() * 0.08);
+            const edgeBoost = (px === x || px === x + profile.regionW - 1 || py === y || py === y + profile.regionH - 1) ? 0.12 : 0.04;
+            const shiftedNeighbor = shiftColor(neighbor, Math.max(2, Math.floor(profile.contrast * 0.5)));
+            altered[py][px] = blend(original, shiftedNeighbor, edgeBoost + Math.random() * 0.05);
           }
         }
+      }
+
+      const bias = getAdaptiveBias();
+      if (bias.weakestKey && !profileTags.includes(bias.weakestKey) && Math.random() < 0.45) {
+        profileTags.push(bias.weakestKey);
+      }
+      if (profileTags.length === 0) {
+        profileTags = ['red'];
       }
 
       return {
@@ -522,7 +933,8 @@
           width: profile.regionW,
           height: profile.regionH,
           contrast: profile.contrast,
-          style: styleRoll < 0.7 ? 0 : 1
+          style: styleRoll < 0.45 ? 0 : styleRoll < 0.8 ? 1 : 2,
+          tags: profileTags
         }
       };
     }
@@ -587,6 +999,11 @@
       if (state.level >= 14) descriptor = 'Smaller changed area, very subtle differences';
       if (state.level >= 18) descriptor = 'Tiny changed area, near-blended variation';
       el.difficultyText.textContent = `${descriptor} • contrast ${contrast}`;
+
+      const bias = getAdaptiveBias();
+      el.strongColorStat.textContent = formatColorFamilyLabel(bias.strongestKey);
+      el.weakColorStat.textContent = formatColorFamilyLabel(bias.weakestKey);
+      renderBreakdownPanel();
     }
 
     function setMessage(text, tone = 'neutral') {
@@ -597,15 +1014,28 @@
     function render() {
       drawBitmap(leftCtx, state.leftImage, state.differenceRegion, state.hintVisible);
       drawBitmap(rightCtx, state.rightImage, state.differenceRegion, state.hintVisible);
+      document.body.classList.toggle('clean-ui', state.cleanUi);
+      el.cleanUiBtn.textContent = state.cleanUi ? 'Exit Clean View' : 'Clean View';
       updateStats();
     }
 
     function startRound() {
       state.resolution = getResolutionForLevel(state.level);
-      state.leftImage = generateBitmap(state.resolution);
-      const result = applyDifference(state.leftImage, state.level);
-      state.rightImage = result.altered;
+      const baseImage = generateBitmap(state.resolution);
+      const result = applyDifference(baseImage, state.level);
+      state.alteredSide = Math.random() < 0.5 ? 'left' : 'right';
+
+      if (state.alteredSide === 'left') {
+        state.leftImage = result.altered;
+        state.rightImage = copyBitmap(baseImage);
+      } else {
+        state.leftImage = copyBitmap(baseImage);
+        state.rightImage = result.altered;
+      }
+
       state.differenceRegion = result.region;
+      state.currentDifferenceProfile = result.region;
+      state.roundStartTime = performance.now();
       state.hintVisible = false;
       state.hintUsedThisRound = false;
       state.roundSolved = false;
@@ -619,6 +1049,19 @@
       state.correct = 0;
       state.streak = 0;
       state.bestStreak = 0;
+      state.currentDifferenceProfile = null;
+      state.colorPerformance = {
+        red: { attempts: 0, hits: 0, totalMs: 0 },
+        green: { attempts: 0, hits: 0, totalMs: 0 },
+        blue: { attempts: 0, hits: 0, totalMs: 0 },
+        yellow: { attempts: 0, hits: 0, totalMs: 0 },
+        magenta: { attempts: 0, hits: 0, totalMs: 0 },
+        cyan: { attempts: 0, hits: 0, totalMs: 0 },
+        light: { attempts: 0, hits: 0, totalMs: 0 },
+        dark: { attempts: 0, hits: 0, totalMs: 0 }
+      };
+      state.breakdownOpen = false;
+      state.cleanUi = false;
       startRound();
     }
 
@@ -643,6 +1086,7 @@
 
       const coords = getGridCoords(event.currentTarget, event);
       const hit = isHit(coords.x, coords.y, state.differenceRegion);
+      const elapsedMs = performance.now() - state.roundStartTime;
 
       if (state.hintUsedThisRound) {
         state.streak = 0;
@@ -662,6 +1106,7 @@
       }
 
       state.guesses += 1;
+      updateColorPerformanceFromRound(hit, elapsedMs);
 
       if (hit) {
         state.correct += 1;
@@ -708,6 +1153,16 @@
           : 'Hint hidden. This round still cannot advance because the hint was used.',
         'neutral'
       );
+    });
+
+    document.getElementById('breakdownToggleBtn').addEventListener('click', () => {
+      state.breakdownOpen = !state.breakdownOpen;
+      render();
+    });
+
+    el.cleanUiBtn.addEventListener('click', () => {
+      state.cleanUi = !state.cleanUi;
+      render();
     });
 
     resetGame();
